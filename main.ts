@@ -9,7 +9,9 @@
 //                whose close is more than 1.00% above the close 60 bars
 //                earlier. Buys 100% of cash.
 //   Take-profit: sells everything the first time the close is 4.50% or
-//                more above the entry close.
+//                more above the price the buy actually filled at (the
+//                fill price the harness reports, not the decision close:
+//                the profit is measured over what the bot really paid).
 //   Trailing stop: sells everything whenever the close falls 1.00% or more
 //                below the highest close since entry (the fallback when the
 //                take-profit level is never reached, and the cap on how much
@@ -48,8 +50,8 @@ const SELL_MAX_SLIPPAGE_BPS = 500;
 
 // Closes received so far, one per bar the harness sent.
 const closes: bigint[] = [];
-// The close of the bar on which the open buy was decided; set when the
-// position appears in the account (one batch after the decision).
+// The price the open buy filled at; set when the position appears in the
+// account (one batch after the decision).
 let entryClose: bigint | null = null;
 // Highest close since entry, for the trailing stop.
 let peakClose: bigint | null = null;
@@ -72,8 +74,12 @@ await runBars({
     const qty = held === undefined ? 0n : held.qty;
 
     if (qty > 0n && entryClose === null) {
-      // The buy decided on an earlier batch has filled.
-      entryClose = pendingEntryClose ?? close;
+      // The buy decided on an earlier batch has filled. The entry price is
+      // the price the harness reports for that fill, so the take-profit is
+      // measured over what the bot really paid; fall back to the decision
+      // close only if no fill is reported.
+      const fill = batch.fills.find((f) => f.symbol === SYMBOL && f.side === 'buy' && f.status === 'filled');
+      entryClose = fill === undefined ? (pendingEntryClose ?? close) : BigInt(fill.price);
       peakClose = entryClose > close ? entryClose : close;
       pendingEntryClose = null;
     }

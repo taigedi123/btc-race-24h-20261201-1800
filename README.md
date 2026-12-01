@@ -19,9 +19,9 @@ A full-size round trip costs ~26 bps in fees, slippage and impact, so the 1.00% 
 
 ## Dev-window result (grade-local, process driver)
 
-- Net PnL **+$41.34** (1 round trip: buy bar 186, take-profit bar 1018), 2 trades, fees $0.82, max drawdown 0.81%, Sharpe 0.057
-- Net PnL at 2x fees: +$40.51
-- Time-reversed window: −$5.10; 6h/12h/18h rotations: +$21.63 / +$26.26 / +$41.34
+- Net PnL **+$43.75** (1 round trip: buy bar 186 @ 58,727.14, take-profit bar 1029, fill 1030 @ 61,345.42), 2 trades, fees $0.82, max drawdown 0.81%, Sharpe 0.059
+- Net PnL at 2x fees: +$42.91
+- Time-reversed window: −$5.10; 6h/12h/18h rotations: +$21.63 / +$26.26 / +$43.75
 
 ## Layout
 
